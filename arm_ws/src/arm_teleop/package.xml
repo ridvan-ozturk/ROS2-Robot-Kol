@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>arm_teleop</name>
+  <version>0.1.0</version>
+  <description>Reads a joystick from an STM32 over USB serial and publishes joint commands for the arm.</description>
+  <maintainer email="241723108+ridvan-ozturk@users.noreply.github.com">Ridvan Ozturk</maintainer>
+  <license>MIT</license>
+  <depend>rclpy</depend>
+  <depend>std_msgs</depend>
+  <exec_depend>python3-serial</exec_depend>
+  <test_depend>python3-pytest</test_depend>
+  <export><build_type>ament_python</build_type></export>
+</package>
