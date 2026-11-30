@@ -1,6 +1,6 @@
 # Joystick Kontrollü 6 Eksenli Robot Kol
 
-Fiziksel bir joystick ile Gazebo'daki 6 eksenli robot kolu kontrol eden bir ROS2 projesi. Robot modeli hazır bir paket kullanılmadan, URDF/xacro ile sıfırdan yazıldı. Joystick'in değerlerini bir **STM32F103C8T6 (Blue Pill)** okuyup USB üzerinden bilgisayara gönderiyor.
+Fiziksel bir joystick ile Gazebo'daki 6 eksenli robot kolu kontrol eden bir ROS2 projesi. Simülasyonda hazır bir 6 eksenli robot kol modeli kullanıldı. Joystick'in değerlerini bir **STM32F103C8T6 (Blue Pill)** okuyup USB üzerinden bilgisayara gönderiyor.
 
 ![Gazebo fabrika ortamı](images/ros_factory.jpg)
 
@@ -92,7 +92,7 @@ Gazebo takılı kalırsa: `killall -9 gzserver gzclient`
 
 | Yol | Açıklama |
 |---|---|
-| `arm_ws/src/arm_description/` | Robot modeli (`arm.urdf.xacro`), `controllers.yaml`, `gazebo.launch.py`, fabrika dünyası (`factory.world`) |
+| `arm_ws/src/arm_description/` | Hazır robot modeli (`arm.urdf.xacro`), `controllers.yaml`, `gazebo.launch.py`, fabrika dünyası (`factory.world`) |
 | `arm_ws/src/arm_teleop/` | `joystick_teleop` node'u (ament_python) ve birim testleri |
 | `firmware/` | STM32 kodu ve CubeMX ayarları |
 | `rapor/Robot_Kol_Raporu.pdf` | Vize proje raporu (URDF, launch, kontrol mimarisi) |
