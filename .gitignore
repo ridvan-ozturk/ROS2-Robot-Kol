@@ -1,0 +1,10 @@
+# ROS2 / colcon
+build/
+install/
+log/
+__pycache__/
+*.pyc
+.pytest_cache/
+# STM32CubeIDE
+Debug/
+Release/

@@ -1,0 +1,122 @@
+<?xml version="1.0"?>
+<!-- Factory scene: table (robot stands on it at z=0.75), conveyor, safety fence, shelf, cubes.
+     Recreated after the original file was lost; layout and sizes are approximate. -->
+<sdf version="1.6">
+  <world name="factory">
+    <include><uri>model://sun</uri></include>
+    <include><uri>model://ground_plane</uri></include>
+
+    <!-- Work table: top surface at z = 0.75 -->
+    <model name="table">
+      <static>true</static>
+      <pose>0 0 0 0 0 0</pose>
+      <link name="link">
+        <visual name="top"><pose>0 0 0.73 0 0 0</pose>
+          <geometry><box><size>1.0 0.8 0.04</size></box></geometry>
+          <material><ambient>0.45 0.47 0.5 1</ambient><diffuse>0.45 0.47 0.5 1</diffuse></material></visual>
+        <collision name="top"><pose>0 0 0.73 0 0 0</pose>
+          <geometry><box><size>1.0 0.8 0.04</size></box></geometry></collision>
+        <visual name="leg1"><pose>0.45 0.35 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry></visual>
+        <visual name="leg2"><pose>-0.45 0.35 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry></visual>
+        <visual name="leg3"><pose>0.45 -0.35 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry></visual>
+        <visual name="leg4"><pose>-0.45 -0.35 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry></visual>
+        <collision name="leg1"><pose>0.45 0.35 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry></collision>
+        <collision name="leg2"><pose>-0.45 0.35 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry></collision>
+        <collision name="leg3"><pose>0.45 -0.35 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry></collision>
+        <collision name="leg4"><pose>-0.45 -0.35 0.355 0 0 0</pose><geometry><box><size>0.05 0.05 0.71</size></box></geometry></collision>
+      </link>
+    </model>
+
+    <!-- Control cabinet behind the table -->
+    <model name="cabinet">
+      <static>true</static>
+      <pose>0 -1.0 0.9 0 0 0</pose>
+      <link name="link">
+        <visual name="v"><geometry><box><size>0.6 0.4 1.8</size></box></geometry>
+          <material><ambient>0.75 0.75 0.72 1</ambient><diffuse>0.75 0.75 0.72 1</diffuse></material></visual>
+        <collision name="c"><geometry><box><size>0.6 0.4 1.8</size></box></geometry></collision>
+      </link>
+    </model>
+
+    <!-- Conveyor belt in front of the table -->
+    <model name="conveyor">
+      <static>true</static>
+      <pose>0 1.3 0.4 0 0 0</pose>
+      <link name="link">
+        <visual name="belt"><geometry><box><size>3.0 0.6 0.1</size></box></geometry>
+          <material><ambient>0.08 0.08 0.08 1</ambient><diffuse>0.08 0.08 0.08 1</diffuse></material></visual>
+        <collision name="belt"><geometry><box><size>3.0 0.6 0.1</size></box></geometry></collision>
+        <visual name="frame"><pose>0 0 -0.2 0 0 0</pose><geometry><box><size>3.0 0.5 0.3</size></box></geometry>
+          <material><ambient>0.3 0.3 0.32 1</ambient><diffuse>0.3 0.3 0.32 1</diffuse></material></visual>
+        <collision name="frame"><pose>0 0 -0.2 0 0 0</pose><geometry><box><size>3.0 0.5 0.3</size></box></geometry></collision>
+      </link>
+    </model>
+
+    <!-- Yellow safety fence (3 sides) -->
+    <model name="fence">
+      <static>true</static>
+      <link name="link">
+        <visual name="back"><pose>0 -2.0 0.5 0 0 0</pose><geometry><box><size>4.0 0.05 0.05</size></box></geometry>
+          <material><ambient>0.9 0.7 0 1</ambient><diffuse>0.9 0.7 0 1</diffuse></material></visual>
+        <visual name="left"><pose>-2.0 0 0.5 0 0 0</pose><geometry><box><size>0.05 4.0 0.05</size></box></geometry>
+          <material><ambient>0.9 0.7 0 1</ambient><diffuse>0.9 0.7 0 1</diffuse></material></visual>
+        <visual name="right"><pose>2.0 0 0.5 0 0 0</pose><geometry><box><size>0.05 4.0 0.05</size></box></geometry>
+          <material><ambient>0.9 0.7 0 1</ambient><diffuse>0.9 0.7 0 1</diffuse></material></visual>
+        <collision name="back"><pose>0 -2.0 0.5 0 0 0</pose><geometry><box><size>4.0 0.05 0.05</size></box></geometry></collision>
+        <collision name="left"><pose>-2.0 0 0.5 0 0 0</pose><geometry><box><size>0.05 4.0 0.05</size></box></geometry></collision>
+        <collision name="right"><pose>2.0 0 0.5 0 0 0</pose><geometry><box><size>0.05 4.0 0.05</size></box></geometry></collision>
+      </link>
+    </model>
+
+    <!-- Shelf with boxes -->
+    <model name="shelf">
+      <static>true</static>
+      <pose>-1.7 -1.2 0 0 0 0</pose>
+      <link name="link">
+        <visual name="board1"><pose>0 0 0.6 0 0 0</pose><geometry><box><size>0.9 0.4 0.04</size></box></geometry>
+          <material><ambient>0.8 0.4 0.05 1</ambient><diffuse>0.8 0.4 0.05 1</diffuse></material></visual>
+        <visual name="board2"><pose>0 0 1.2 0 0 0</pose><geometry><box><size>0.9 0.4 0.04</size></box></geometry>
+          <material><ambient>0.8 0.4 0.05 1</ambient><diffuse>0.8 0.4 0.05 1</diffuse></material></visual>
+        <visual name="post1"><pose>0.43 0.18 0.75 0 0 0</pose><geometry><box><size>0.05 0.05 1.5</size></box></geometry>
+          <material><ambient>0.1 0.2 0.6 1</ambient><diffuse>0.1 0.2 0.6 1</diffuse></material></visual>
+        <visual name="post2"><pose>-0.43 0.18 0.75 0 0 0</pose><geometry><box><size>0.05 0.05 1.5</size></box></geometry>
+          <material><ambient>0.1 0.2 0.6 1</ambient><diffuse>0.1 0.2 0.6 1</diffuse></material></visual>
+        <visual name="box1"><pose>-0.15 0 0.76 0 0 0.2</pose><geometry><box><size>0.3 0.25 0.28</size></box></geometry>
+          <material><ambient>0.55 0.4 0.22 1</ambient><diffuse>0.55 0.4 0.22 1</diffuse></material></visual>
+        <visual name="box2"><pose>0.2 0 1.36 0 0 -0.1</pose><geometry><box><size>0.3 0.25 0.28</size></box></geometry>
+          <material><ambient>0.55 0.4 0.22 1</ambient><diffuse>0.55 0.4 0.22 1</diffuse></material></visual>
+        <collision name="board1"><pose>0 0 0.6 0 0 0</pose><geometry><box><size>0.9 0.4 0.04</size></box></geometry></collision>
+        <collision name="board2"><pose>0 0 1.2 0 0 0</pose><geometry><box><size>0.9 0.4 0.04</size></box></geometry></collision>
+      </link>
+    </model>
+
+    <!-- Colored cubes on the table -->
+    <model name="cube_green">
+      <pose>0.25 0.15 0.79 0 0 0.3</pose>
+      <link name="link">
+        <inertial><mass>0.05</mass><inertia><ixx>3e-5</ixx><iyy>3e-5</iyy><izz>3e-5</izz></inertia></inertial>
+        <visual name="v"><geometry><box><size>0.05 0.05 0.05</size></box></geometry>
+          <material><ambient>0 0.6 0 1</ambient><diffuse>0 0.6 0 1</diffuse></material></visual>
+        <collision name="c"><geometry><box><size>0.05 0.05 0.05</size></box></geometry></collision>
+      </link>
+    </model>
+    <model name="cube_yellow">
+      <pose>0.18 0.0 0.79 0 0 0</pose>
+      <link name="link">
+        <inertial><mass>0.05</mass><inertia><ixx>3e-5</ixx><iyy>3e-5</iyy><izz>3e-5</izz></inertia></inertial>
+        <visual name="v"><geometry><box><size>0.05 0.05 0.05</size></box></geometry>
+          <material><ambient>0.9 0.8 0 1</ambient><diffuse>0.9 0.8 0 1</diffuse></material></visual>
+        <collision name="c"><geometry><box><size>0.05 0.05 0.05</size></box></geometry></collision>
+      </link>
+    </model>
+    <model name="cube_orange">
+      <pose>0.05 0.25 0.79 0 0 0.6</pose>
+      <link name="link">
+        <inertial><mass>0.05</mass><inertia><ixx>3e-5</ixx><iyy>3e-5</iyy><izz>3e-5</izz></inertia></inertial>
+        <visual name="v"><geometry><box><size>0.05 0.05 0.05</size></box></geometry>
+          <material><ambient>0.9 0.4 0 1</ambient><diffuse>0.9 0.4 0 1</diffuse></material></visual>
+        <collision name="c"><geometry><box><size>0.05 0.05 0.05</size></box></geometry></collision>
+      </link>
+    </model>
+  </world>
+</sdf>
