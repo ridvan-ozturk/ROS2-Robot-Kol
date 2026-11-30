@@ -83,8 +83,8 @@ Gazebo takılı kalırsa: `killall -9 gzserver gzclient`
 
 ## Öğrendiklerim / ilginç noktalar
 
-- **xacro makroları** (`body`, `part`, `rev`, `iface`, `inertia`) ile tekrar eden URDF blokları tek satıra indi.
-- Gazebo Classic bir link'e tek renk verdiği için çok renkli parçalar ayrı link + `fixed` joint olarak yapıldı; `preserveFixedJoint` ile Gazebo'nun bunları birleştirmesi engellendi.
+- Hazır modelde **xacro makroları** (`body`, `part`, `rev`, `iface`, `inertia`) kullanılmış; tekrar eden URDF blokları böylece tek satıra iniyor.
+- Gazebo Classic bir link'e tek renk verdiği için çok renkli parçalar hazır modelde ayrı link + `fixed` joint olarak yapılmış; `preserveFixedJoint` ile Gazebo'nun bunları birleştirmesi engellendi.
 - URDF'teki yorum satırları `gazebo_ros2_control` eklentisinin controller'ları açmasını engelledi. Launch dosyası yorumları `re.sub` ile siliyor.
 - Stick'i doğrudan açıya bağlamak yerine integrate etmek (`yeni = eski + hız × dt`) kolun bırakınca sıfıra fırlamasını önlüyor.
 
