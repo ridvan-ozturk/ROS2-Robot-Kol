@@ -1,19 +1,23 @@
-# Joystick Kontrollü 6 Eksenli Robot Kol
+# Joystick ile altı eksenli robot kol kontrolü
 
-Fiziksel bir joystick ile Gazebo'daki 6 eksenli robot kolu kontrol eden bir ROS2 projesi. Simülasyonda hazır bir 6 eksenli robot kol modeli kullanıldı. Joystick'in değerlerini bir **STM32F103C8T6 (Blue Pill)** okuyup USB üzerinden bilgisayara gönderiyor.
+Robot İşletim Sistemleri dersinde gerçek bir joystick ile Gazebo’daki bir robot kolu kontrol ettim. Robot kolun modeli hazırdı. Joystick’ten gelen verileri STM32 ile okudum. Python’da yazdığım ROS 2 düğümü bu verileri eklem komutlarına çeviriyor.
 
 ![Gazebo fabrika ortamı](images/ros_factory.jpg)
 
-## Özellikler
+## İki eksenli joystick ile altı eklemi nasıl kontrol ettim?
 
-- 6 döner eklem + 2 parmaklı kayar (prismatic) gripper, toplam yükseklik 560 mm, uzanma ~490 mm
-- Joystick ile 4 mod: J1+J2, J3+J4, J5+J6 ve gripper. Stick'e basınca mod değişir
-- Stick **hız** gibi yorumlanır: itili kaldıkça eklem döner, bırakınca olduğu yerde kalır
-- Deadzone ve edge detection ile titremesiz kontrol
-- Konveyör bant, güvenlik çiti, raf ve masada küpler olan fabrika ortamı (Gazebo world)
-- Tek komutla açılan launch dosyası
+Joystick’in iki ekseni olduğu için her seferinde iki eklemi hareket ettirebiliyorum. Diğer eklemlere geçmek için joystick’in üzerindeki düğmeyi kullandım. Her basışta bir sonraki moda geçiliyor. Düğmeyi basılı tutunca modun sürekli değişmemesi için sadece ilk basıldığı anı kontrol ediyorum.
 
-## Sistem mimarisi
+| Mod | Stick X / Y |
+|---|---|
+| 1 | joint1 (taban dönüşü) / joint2 (omuz) |
+| 2 | joint3 (dirsek) / joint4 (bilek dönüşü) |
+| 3 | joint5 (bilek eğimi) / joint6 (uç dönüşü) |
+| 4 | Gripper aç-kapa (X ekseni) |
+
+Joystick’i bırakınca çubuk ortaya dönüyor. Eklemin açısını doğrudan çubuğun konumuna bağlasaydım kol da geri dönecekti. Bu yüzden çubuğun ne kadar eğildiğine göre hızı hesapladım. Her adımda önceki açıya `hız × geçen süre` ekliyorum. Merkezdeki küçük oynamaları da yok sayıyorum.
+
+## Joystick’ten Gazebo’ya veri akışı
 
 ```
 Joystick → STM32 (ADC) → USB CDC → Python node → /arm_controller/commands → ros2_control → Gazebo
@@ -28,7 +32,9 @@ Joystick → STM32 (ADC) → USB CDC → Python node → /arm_controller/command
 | `arm_controller` | `forward_command_controller`, 8 sayıyı (6 açı + 2 parmak) eklemlere iletir |
 | Gazebo Classic 11 | Fizik simülasyonu ve görselleştirme |
 
-Her katman sadece bir sonrakini tanıdığı için kart değiştirmek bilgisayar tarafında hiçbir şeyi etkilemiyor. Proje önce ESP32-S3 ile başladı, sonra STM32'ye geçildi ve Python tarafında tek satır değişmedi.
+İlk denemede ESP32-S3 kullandım, sonra STM32’ye geçtim. İki kart da aynı `x,y,btn` biçiminde veri gönderdiği için Python kodunu değiştirmem gerekmedi.
+
+Modelin yüksekliği 560 mm, erişimi yaklaşık 490 mm. Altı döner ekleme ek olarak tutucunun iki parmağı da hareket ediyor. Gazebo’daki fabrika ortamında konveyör, güvenlik çiti, raf ve masanın üstünde küpler var.
 
 ## Donanım bağlantısı
 
@@ -44,7 +50,7 @@ Joystick 3.3V ile beslenir: STM32'nin analog girişleri en fazla 3.3V ölçer, 5
 
 ## Yazılım
 
-- Ubuntu 22.04, ROS2 Humble, Gazebo Classic 11
+- Ubuntu 22.04, ROS 2 Humble, Gazebo Classic 11
 - STM32CubeMX + STM32CubeIDE (ADC1 IN0/IN1, USB Device CDC, HSE 8 MHz → HCLK 72 MHz)
 - Python 3 (`pyserial`, `rclpy`)
 
@@ -60,7 +66,6 @@ source install/setup.bash
 
 # Terminal 1: simülasyon
 ros2 launch arm_description gazebo.launch.py
-
 ```
 
 İkinci terminali de depo kökünde aç. Kartın seri portu farklıysa komuttaki yolu değiştir.
@@ -80,21 +85,11 @@ ros2 topic pub --once /arm_controller/commands std_msgs/msg/Float64MultiArray \
 
 Simülasyonu kapatmak için önce joystick düğümünü, ardından Gazebo’yu kendi terminalinde `Ctrl+C` ile durdur.
 
-## Joystick modları
+## Modeli incelerken öğrendiklerim
 
-| Mod | Stick X / Y |
-|---|---|
-| 1 | joint1 (taban dönüşü) / joint2 (omuz) |
-| 2 | joint3 (dirsek) / joint4 (bilek dönüşü) |
-| 3 | joint5 (bilek eğimi) / joint6 (uç dönüşü) |
-| 4 | Gripper aç-kapa (X ekseni) |
+Hazır modelde `body`, `part`, `rev`, `iface` ve `inertia` gibi xacro makroları kullanılmış. Böylece aynı URDF tanımını her eklem için tekrar yazmak gerekmiyor. Farklı renklerdeki parçalar da ayrı bağlantılarla modellenmiş. `preserveFixedJoint` ayarı Gazebo’nun bu parçaları birleştirmesini engelliyor.
 
-## Öğrendiklerim / ilginç noktalar
-
-- Hazır modelde **xacro makroları** (`body`, `part`, `rev`, `iface`, `inertia`) kullanılmış; tekrar eden URDF blokları böylece tek satıra iniyor.
-- Gazebo Classic bir link'e tek renk verdiği için çok renkli parçalar hazır modelde ayrı link + `fixed` joint olarak yapılmış; `preserveFixedJoint` ile Gazebo'nun bunları birleştirmesi engellendi.
-- URDF'teki yorum satırları `gazebo_ros2_control` eklentisinin controller'ları açmasını engelledi. Launch dosyası yorumları `re.sub` ile siliyor.
-- Stick'i doğrudan açıya bağlamak yerine integrate etmek (`yeni = eski + hız × dt`) kolun bırakınca sıfıra fırlamasını önlüyor.
+Simülasyonu açarken denetleyicilerin başlamadığı bir durumla karşılaştım. URDF içindeki yorumları launch dosyasında `re.sub` ile temizleyince bu sorunu çözdüm.
 
 ## Dosyalar
 
@@ -107,9 +102,10 @@ Simülasyonu kapatmak için önce joystick düğümünü, ardından Gazebo’yu 
 | `notlar/robot_kol_notlari.md` | Detaylı proje notları: donanım, STM32 ayarları, node mantığı, sorun giderme |
 | `arsiv/` | Eski not ve rapor taslakları |
 
-> **Not:** Orijinal workspace kaybolduktan sonra kaynaklar raporlardan geri oluşturuldu. `arm.urdf.xacro` ve `gazebo.launch.py` rapordaki listelerden birebir alındı. `joystick_teleop.py`, `controllers.yaml`, paket dosyaları ve `factory.world` rapor ve notlardaki tasarıma göre yeniden yazıldı; dünya düzeni yaklaşık.
+**Kaynak dosyalar hakkında bir not**
 
+İlk çalışma klasörümü kaybettiğim için bu depoyu raporlarımdan ve notlarımdan tekrar oluşturdum. `arm.urdf.xacro` ve `gazebo.launch.py` dosyalarını rapordaki kodlardan aldım. `joystick_teleop.py`, `controllers.yaml`, paket dosyaları ve `factory.world` dosyasını yeniden yazdım. Bu yüzden simülasyondaki yerleşim ekran görüntüsünden biraz farklı olabilir.
 
 ## Ders
 
-Robot İşletim Sistemleri, Bursa Uludağ Üniversitesi TBMYO, Robotik ve Yapay Zeka (Kasım 2026).
+Robot İşletim Sistemleri, Bursa Uludağ Üniversitesi TBMYO, Robotik ve Yapay Zekâ (Kasım 2026).
