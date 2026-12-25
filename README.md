@@ -1,12 +1,14 @@
 # Joystick ile altı eksenli robot kol kontrolü
 
-Robot İşletim Sistemleri dersinde gerçek bir joystick ile Gazebo’daki bir robot kolu kontrol ettim. Robot kolun modeli hazırdı. Joystick’ten gelen verileri STM32 ile okudum. Python’da yazdığım ROS 2 düğümü bu verileri eklem komutlarına çeviriyor.
+Bu ders projesinde fiziksel bir joystick ile Gazebo’daki hazır bir robot kol modeli kontrol ediliyor. STM32 joystick verisini okuyor, Python ile çalışan ROS 2 düğümü de bu veriyi eklem komutlarına çeviriyor.
+
+Projede hazır model ve kodlardan yararlanıldı. Kontrol kodunun ve hesaplamaların önemli bir bölümü yapay zekâ desteği ve hazır kodlarla oluşturuldu. Benim katkım joystick, STM32 ve Gazebo’yu ders projesinde bir araya getirip kontrolü denemekti.
 
 ![Gazebo fabrika ortamı](images/ros_factory.jpg)
 
-## İki eksenli joystick ile altı eklemi nasıl kontrol ettim?
+## İki eksenli joystick ile altı eklem nasıl kontrol ediliyor?
 
-Joystick’in iki ekseni olduğu için her seferinde iki eklemi hareket ettirebiliyorum. Diğer eklemlere geçmek için joystick’in üzerindeki düğmeyi kullandım. Her basışta bir sonraki moda geçiliyor. Düğmeyi basılı tutunca modun sürekli değişmemesi için sadece ilk basıldığı anı kontrol ediyorum.
+Joystick’in iki ekseniyle aynı anda iki eklem kontrol edilebiliyor. Düğmeye her basıldığında bir sonraki moda geçiliyor. Yazılım sadece ilk basışı algıladığı için düğmeyi basılı tutmak modu tekrar değiştirmiyor.
 
 | Mod | Stick X / Y |
 |---|---|
@@ -15,7 +17,7 @@ Joystick’in iki ekseni olduğu için her seferinde iki eklemi hareket ettirebi
 | 3 | joint5 (bilek eğimi) / joint6 (uç dönüşü) |
 | 4 | Gripper aç-kapa (X ekseni) |
 
-Joystick’i bırakınca çubuk ortaya dönüyor. Eklemin açısını doğrudan çubuğun konumuna bağlasaydım kol da geri dönecekti. Bu yüzden çubuğun ne kadar eğildiğine göre hızı hesapladım. Her adımda önceki açıya `hız × geçen süre` ekliyorum. Merkezdeki küçük oynamaları da yok sayıyorum.
+Joystick bırakılınca çubuk ortaya dönüyor. Kolun bu sırada geri dönmemesi için kontrol kodu çubuğun konumunu eklem açısı yerine hareket hızına çeviriyor. Her adımda önceki açıya `hız × geçen süre` ekleniyor. Kod merkezdeki küçük oynamaları da yok sayıyor.
 
 ## Joystick’ten Gazebo’ya veri akışı
 
@@ -32,7 +34,7 @@ Joystick → STM32 (ADC) → USB CDC → Python node → /arm_controller/command
 | `arm_controller` | `forward_command_controller`, 8 sayıyı (6 açı + 2 parmak) eklemlere iletir |
 | Gazebo Classic 11 | Fizik simülasyonu ve görselleştirme |
 
-İlk denemede ESP32-S3 kullandım, sonra STM32’ye geçtim. İki kart da aynı `x,y,btn` biçiminde veri gönderdiği için Python kodunu değiştirmem gerekmedi.
+İlk denemede ESP32-S3, sonrasında STM32 kullanıldı. İki kart da `x,y,btn` biçiminde veri gönderdiği için aynı Python düğümüyle çalışıyor.
 
 Modelin yüksekliği 560 mm, erişimi yaklaşık 490 mm. Altı döner ekleme ek olarak tutucunun iki parmağı da hareket ediyor. Gazebo’daki fabrika ortamında konveyör, güvenlik çiti, raf ve masanın üstünde küpler var.
 
@@ -85,11 +87,11 @@ ros2 topic pub --once /arm_controller/commands std_msgs/msg/Float64MultiArray \
 
 Simülasyonu kapatmak için önce joystick düğümünü, ardından Gazebo’yu kendi terminalinde `Ctrl+C` ile durdur.
 
-## Modeli incelerken öğrendiklerim
+## Robot modeli ve simülasyon notları
 
 Hazır modelde `body`, `part`, `rev`, `iface` ve `inertia` gibi xacro makroları kullanılmış. Böylece aynı URDF tanımını her eklem için tekrar yazmak gerekmiyor. Farklı renklerdeki parçalar da ayrı bağlantılarla modellenmiş. `preserveFixedJoint` ayarı Gazebo’nun bu parçaları birleştirmesini engelliyor.
 
-Simülasyonu açarken denetleyicilerin başlamadığı bir durumla karşılaştım. URDF içindeki yorumları launch dosyasında `re.sub` ile temizleyince bu sorunu çözdüm.
+Simülasyon açılırken denetleyicilerin başlamadığı bir durum görüldü. Başlatma dosyası, bu durum için URDF yorumlarını `re.sub` kullanarak temizliyor.
 
 ## Dosyalar
 
@@ -104,7 +106,7 @@ Simülasyonu açarken denetleyicilerin başlamadığı bir durumla karşılaşt�
 
 **Kaynak dosyalar hakkında bir not**
 
-İlk çalışma klasörümü kaybettiğim için bu depoyu raporlarımdan ve notlarımdan tekrar oluşturdum. `arm.urdf.xacro` ve `gazebo.launch.py` dosyalarını rapordaki kodlardan aldım. `joystick_teleop.py`, `controllers.yaml`, paket dosyaları ve `factory.world` dosyasını yeniden yazdım. Bu yüzden simülasyondaki yerleşim ekran görüntüsünden biraz farklı olabilir.
+İlk çalışma klasörü kaybolduktan sonra depo ders raporu ve notlar kullanılarak yeniden oluşturuldu. `arm.urdf.xacro` ve `gazebo.launch.py` rapordaki kodlardan alındı. `joystick_teleop.py`, `controllers.yaml`, paket dosyaları ve `factory.world` yeniden oluşturuldu. Bu yüzden simülasyondaki yerleşim ekran görüntüsünden biraz farklı olabilir.
 
 ## Ders
 
