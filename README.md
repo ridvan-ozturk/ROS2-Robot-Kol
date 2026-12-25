@@ -51,26 +51,34 @@ Joystick 3.3V ile beslenir: STM32'nin analog girişleri en fazla 3.3V ölçer, 5
 ## Çalıştırma
 
 ```bash
-# workspace'i derle (repodaki arm_ws klasörü)
+# Terminal 1 · Depo kökünden başla. colcon ve rosdep kurulu ve rosdep başlatılmış olmalı.
+source /opt/ros/humble/setup.bash
 cd arm_ws
+rosdep install --from-paths src --ignore-src -r -y
 colcon build
 source install/setup.bash
 
 # Terminal 1: simülasyon
 ros2 launch arm_description gazebo.launch.py
 
-# Terminal 2: joystick (kart takılıyken)
+```
+
+İkinci terminali de depo kökünde aç. Kartın seri portu farklıysa komuttaki yolu değiştir.
+
+```bash
+source /opt/ros/humble/setup.bash
+source arm_ws/install/setup.bash
 ros2 run arm_teleop joystick_teleop --ros-args -p port:=/dev/ttyACM0
 ```
 
-Joystick yoksa kolu tek bir komutla da oynatabilirsin:
+Joystick yoksa ikinci terminalde iki `source` komutunu çalıştır. Gazebo ve denetleyiciler hazır olduğunda `ros2 run` yerine şu komutu kullan.
 
 ```bash
 ros2 topic pub --once /arm_controller/commands std_msgs/msg/Float64MultiArray \
   "{data: [0.5, 0.5, -1.0, 0.0, 0.5, 0.0, 0.02, 0.02]}"
 ```
 
-Gazebo takılı kalırsa: `killall -9 gzserver gzclient`
+Simülasyonu kapatmak için önce joystick düğümünü, ardından Gazebo’yu kendi terminalinde `Ctrl+C` ile durdur.
 
 ## Joystick modları
 
